@@ -142,14 +142,12 @@ function applyLook(look) {
 async function lookDialog() {
   const l = app.look, yn = v => (v ? 'yes' : 'no');
   const v = await ask(app.dialog, { title: 'Appearance', ok: 'Apply', fields: [
-    { name: 'enabled', label: 'Engraved bark', type: 'select', options: [['yes', 'On'], ['no', 'Off (plain lines)']], value: yn(l.enabled) },
-    { name: 'tilt', label: 'Page', type: 'select', options: [['no', 'Flat'], ['yes', 'Tilted (branches taper into the distance)']], value: yn(l.tilt) },
+    { name: 'enabled', label: 'Tree lines', type: 'select', options: [['yes', 'Six-lane branches'], ['no', 'Plain single lines']], value: yn(l.enabled) },
     { name: 'palette', label: 'Metal', type: 'select', options: [['gold', 'Gold'], ['copper', 'Copper'], ['foil', 'Rainbow foil']], value: l.palette },
-    { name: 'lines', label: 'Lines in the trunk', type: 'select', options: [['3', '3'], ['5', '5'], ['8', '8']], value: String(l.lines) },
     { name: 'glitter', label: 'Glitter', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.glitter) },
     { name: 'animate', label: 'Animation (twinkle, light-up)', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.animate) },
   ] });
-  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, lines: Number(v.lines), glitter: v.glitter === 'yes', animate: v.animate === 'yes', tilt: v.tilt === 'yes' });
+  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
 }
 
 // ---------- start ----------

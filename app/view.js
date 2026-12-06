@@ -1,5 +1,5 @@
 // Draws a layout into the SVG and handles pan, pinch-zoom and taps. Knows nothing about GEDCOM.
-import { branchCurve } from '../src/render/ribbons.js';
+import { branchCurve } from '../src/render/strands.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, text = null) => {
@@ -24,9 +24,9 @@ export class TreeView {
     const links = el('g', { class: 'links' }), cards = el('g', { class: 'cards' });
     for (const l of layout.links) {
       // A soft S-curve from the card edge to the family junction.
-      const [, c1, c2] = branchCurve(l.from, l.to);
+      const [p0, c1, c2, p3] = branchCurve(l.from, l.to);
       const my = (l.from.y + l.to.y) / 2;
-      const d = `M${l.from.x},${l.from.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${l.to.x},${l.to.y}`;
+      const d = `M${p0.x},${p0.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${p3.x},${p3.y}`;
       const cls = ['link', l.kind, l.sourced ? 'sourced' : 'unsourced', l.kind === 'child' && l.pedigree !== 'birth' ? 'pedigree' : ''].join(' ');
       const p = el('path', { d, class: cls }); p.dataset.family = l.familyId;
       p.append(el('title', {}, `${l.kind === 'child' ? `Child (${l.pedigree})` : 'Partner'} · ${l.sourced ? 'a source is cited' : 'no source cited yet'}`));
