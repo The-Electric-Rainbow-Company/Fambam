@@ -75,19 +75,29 @@ export function hourglass(model, focusId, options = {}) {
   const buildDesc = (personId, gen, stop = false) => {
     const t = { personId, gen, fams: [], width: unit, offset: unit / 2 };
     if (stop) return t;
-    let slot = 0, prevRight = -Infinity;
-    for (const f of model.partnerFamiliesOf(personId)) {
+    // Partners sit beside the person: one partner on the right; two or more alternate left and right, earliest on
+    // the left, so no partnership's line runs beneath another partner.
+    const fams = model.partnerFamiliesOf(personId);
+    const nPartners = fams.filter(f => f.partner).length;
+    let slot = 0;
+    const sideX = () => { slot++; if (nPartners === 1) return unit; const k = Math.ceil(slot / 2); return (slot % 2 ? -k : k) * unit; };
+    for (const f of fams) {
       const show = gen < o.descendants;
       const kids = show ? f.children.map(c => { const rep = seenDesc.has(c); seenDesc.add(c); return buildDesc(c, gen + 1, rep); }) : [];
-      const partnerX = f.partner ? unit * ++slot : null;
-      const jx = partnerX === null ? 0 : partnerX / 2;
-      const blockW = kids.reduce((a, k) => a + k.width, 0);
-      const blockLeft = kids.length ? Math.max(jx - blockW / 2, prevRight) : null;
-      if (kids.length) prevRight = blockLeft + blockW;
-      t.fams.push({ familyId: f.familyId, partner: f.partner, partnerX, jx, kids, blockLeft, hidden: show ? 0 : f.children.length });
+      const partnerX = f.partner ? sideX() : null;
+      t.fams.push({ familyId: f.familyId, partner: f.partner, partnerX, jx: partnerX === null ? 0 : partnerX / 2, kids, blockLeft: null, hidden: show ? 0 : f.children.length });
     }
-    const lefts = [-unit / 2, ...t.fams.filter(f => f.kids.length).map(f => f.blockLeft)];
-    const rights = [unit * slot + unit / 2, prevRight];
+    // Children's blocks, left to right in the order of their junctions, centred where there is room.
+    let prevRight = -Infinity;
+    for (const f of [...t.fams].sort((a, b) => a.jx - b.jx)) {
+      if (!f.kids.length) continue;
+      const blockW = f.kids.reduce((a, k) => a + k.width, 0);
+      f.blockLeft = Math.max(f.jx - blockW / 2, prevRight);
+      prevRight = f.blockLeft + blockW;
+    }
+    const xsP = [0, ...t.fams.filter(f => f.partner).map(f => f.partnerX)];
+    const lefts = [Math.min(...xsP) - unit / 2, ...t.fams.filter(f => f.kids.length).map(f => f.blockLeft)];
+    const rights = [Math.max(...xsP) + unit / 2, prevRight];
     const minL = Math.min(...lefts), maxR = Math.max(...rights);
     t.width = maxR - minL; t.offset = -minL;
     return t;

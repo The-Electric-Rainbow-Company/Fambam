@@ -55,6 +55,12 @@ test('two partnerships put both partners beside the person, with each family\'s 
   const l = hourglass(load('classic-551.ged'), '@I6@');   // Felix: Dora, then Juniper
   const partners = l.nodes.filter(n => n.side === 'partner' && n.y === 0).map(n => n.personId);
   assert.deepEqual(partners, ['@I4@', '@I10@']);
+  assert.ok(at(l, '@I4@').x < 0 && at(l, '@I10@').x > 0, 'two partners sit on either side, earliest on the left');
+  for (const j of l.junctions.filter(j => ['@F3@', '@F5@'].includes(j.familyId))) {
+    const partner = at(l, j.familyId === '@F3@' ? '@I4@' : '@I10@');
+    const lo = Math.min(0, partner.x), hi = Math.max(0, partner.x);
+    for (const other of l.nodes.filter(n => n.y === 0 && n !== partner && n.personId !== '@I6@')) assert.ok(other.x < lo || other.x > hi, `${j.familyId}'s line does not pass under ${other.personId}`);
+  }
   const hazel = at(l, '@I8@'), kit = at(l, '@I11@');
   assert.ok(hazel.x < kit.x, 'first family\'s children on the left');
   const junctionOf = fam => l.junctions.find(j => j.familyId === fam).x;

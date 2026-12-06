@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fambam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Fambam</h1>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search people" autocomplete="off" aria-label="Search people">
+    <ul id="results" class="results" hidden></ul>
+  </div>
+  <div class="actions">
+    <label class="button">Import<input id="import" type="file" accept=".ged,.GED,.gedcom" hidden></label>
+    <button id="export" disabled>Export</button>
+    <button id="report-btn" disabled>Report</button>
+  </div>
+</header>
+
+<main>
+  <svg id="tree" aria-label="Family tree"><g id="viewport"></g></svg>
+  <aside id="panel" class="panel" hidden></aside>
+  <section id="welcome" class="welcome">
+    <h2>Your family tree, on your device</h2>
+    <p>Import a GEDCOM file exported from Ancestry or another genealogy program. It stays in this browser; nothing is uploaded anywhere.</p>
+    <p><label class="button primary">Import a GEDCOM file<input id="import2" type="file" accept=".ged,.GED,.gedcom" hidden></label>
+       <button id="sample">Try a sample family</button></p>
+    <p class="fine">The sample is an invented family, used for testing.</p>
+  </section>
+  <div id="status" class="status" role="status"></div>
+</main>
+
+<dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
