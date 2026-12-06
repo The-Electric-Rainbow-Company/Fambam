@@ -2,7 +2,9 @@
 
 A local-first family tree for Crash and Luna: an interactive, editable tree drawn in the Stellar Sea's engraved-gold style. Your data stays on your device; there is no server and no account.
 
-**Status:** step 2 of 5. Import/export, the genealogy model and a working interactive tree with editing are built. The engraved Stellar Sea look comes next.
+**Status:** step 3 of 5. Import/export, the model, the interactive tree with editing, and the engraved bark renderer are built.
+
+**Open it:** with GitHub Pages serving `main` from the root, the site's address opens the app (the root page forwards to `app/`). The site is only the app and an invented sample family; your own tree stays in your browser.
 
 ## Run it
 From the repository root: `python3 -m http.server 8000`, then open `http://localhost:8000/app/`. (Modules need a web server; opening the file directly won't work.) Try the sample family, or import your own GEDCOM; it stays in your browser.
@@ -13,6 +15,7 @@ From the repository root: `python3 -m http.server 8000`, then open `http://local
 - The person panel shows events with their sources, parents, partners and children, notes and media links, and lets you edit names, sex and events, add parents, partners, children, family events, notes, and cite sources.
 - **Evidence:** links backed by a cited source are solid gold; unsourced links are faint and dotted. Citing a source makes the relationship light up (Luna's idea).
 - Your working copy autosaves in this browser. **Export** downloads a GEDCOM in the original encoding and line endings; that is your backup.
+- **The engraved tree (step 3):** the chosen person is the trunk; ancestors spread up like a canopy and descendants down like roots, tapering each generation. Every branch is filled with flowing contour lines that merge at family junctions like the Stellar Sea's waves, with a foil crest and glitter. Sourced branches are bright gold foil; unsourced ones are quieter bark. The ✦ button sets the metal (gold, copper, rainbow foil), line density, glitter and animation, or switches back to plain lines.
 - Not yet: linking an *existing* person as a parent/partner/child (new people only), deleting people, images.
 
 ## What works now

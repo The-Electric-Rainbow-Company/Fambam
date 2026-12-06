@@ -29,10 +29,10 @@ export function hourglass(model, focusId, options = {}) {
   };
   const mark = () => ({ n: nodes.length, j: junctions.length, l: links.length });
   const childLink = (familyId, node, j, pedigree) => ({
-    key: `C:${familyId}:${node.key}`, kind: 'child', familyId, personId: node.personId, pedigree: pedigree ?? 'birth',
+    key: `C:${familyId}:${node.key}`, kind: 'child', familyId, personId: node.personId, gen: node.gen, pedigree: pedigree ?? 'birth',
     sourced: model.childLinkSourced(familyId, node.personId), from: { x: node.x, y: node.y - o.nodeH / 2 }, to: { x: j.x, y: j.y } });
   const partnerLink = (familyId, node, j) => ({
-    key: `P:${familyId}:${node.key}`, kind: 'partner', familyId, personId: node.personId,
+    key: `P:${familyId}:${node.key}`, kind: 'partner', familyId, personId: node.personId, gen: node.gen,
     sourced: model.partnershipSourced(familyId), from: { x: node.x, y: node.y + o.nodeH / 2 }, to: { x: j.x, y: j.y } });
 
   // ---------- ancestors (upwards) ----------

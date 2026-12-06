@@ -7,6 +7,8 @@ import { hourglass } from '../src/layout/hourglass.js';
 import { TreeView } from './view.js';
 import { renderPanel, tell } from './panel.js';
 import { saveWork, loadWork } from './store.js';
+import { BarkPainter, BARK_DEFAULTS } from './bark.js';
+import { ask } from './panel.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -56,8 +58,10 @@ const app = {
     if (!this.model || !this.focusId) return;
     const layout = hourglass(this.model, this.focusId, { ancestors: Number($('#up')?.value ?? 4), descendants: Number($('#down')?.value ?? 3) });
     this.view.draw(layout, { selectedId: this.selectedId, label: id => ({ name: this.model.person(id)?.name ?? '', years: this.model.lifeYears(id) }) });
+    this.bark.setLayout(layout);
     if (this.flash) {
       for (const p of document.querySelectorAll(`#tree [data-family="${CSS.escape(this.flash)}"]`)) p.classList.add('lit');
+      this.bark.lightUp(this.flash);
       this.flash = null;
     }
     if (fit) this.view.fit(layout.bounds);
@@ -122,8 +126,38 @@ function wireSearch() {
   const pick = id => { results.hidden = true; input.value = ''; app.select(id, { focus: true }); };
 }
 
+// ---------- appearance (kept in this browser) ----------
+function loadLook() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('fambam-look') ?? '{}'); } catch { /* storage unavailable */ }
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return { ...BARK_DEFAULTS, ...(reduce ? { animate: false } : {}), ...saved };
+}
+function applyLook(look) {
+  app.look = look;
+  app.bark.setSettings(look);
+  $('#tree').classList.toggle('bark', look.enabled);
+  try { localStorage.setItem('fambam-look', JSON.stringify(look)); } catch { /* fine */ }
+}
+async function lookDialog() {
+  const l = app.look, yn = v => (v ? 'yes' : 'no');
+  const v = await ask(app.dialog, { title: 'Appearance', ok: 'Apply', fields: [
+    { name: 'enabled', label: 'Engraved bark', type: 'select', options: [['yes', 'On'], ['no', 'Off (plain lines)']], value: yn(l.enabled) },
+    { name: 'palette', label: 'Metal', type: 'select', options: [['gold', 'Gold'], ['copper', 'Copper'], ['foil', 'Rainbow foil']], value: l.palette },
+    { name: 'density', label: 'Line density', type: 'select', options: [['0.7', 'Open'], ['1', 'Normal'], ['1.4', 'Fine']], value: String(l.density) },
+    { name: 'glitter', label: 'Glitter', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.glitter) },
+    { name: 'animate', label: 'Animation (twinkle, light-up)', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.animate) },
+  ] });
+  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, density: Number(v.density), glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
+}
+
 // ---------- start ----------
-app.view = new TreeView($('#tree'), { onSelect: id => app.select(id, { focus: id === app.selectedId }) });
+app.bark = new BarkPainter($('#bark'));
+app.bark.resize();
+new ResizeObserver(() => app.bark.resize()).observe($('.stage'));
+app.view = new TreeView($('#tree'), { onSelect: id => app.select(id, { focus: id === app.selectedId }), onTransform: t => app.bark.setTransform(t) });
+applyLook(loadLook());
+$('#settings-btn').addEventListener('click', lookDialog);
 $('.actions').insertAdjacentHTML('afterbegin', `
   <label class="meta" style="display:flex;align-items:center;gap:4px">Up <select id="up">${[1, 2, 3, 4, 5, 6, 8].map(n => `<option${n === 4 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
   <label class="meta" style="display:flex;align-items:center;gap:4px">Down <select id="down">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`);
@@ -137,7 +171,7 @@ $('#sample').addEventListener('click', async () => {
   app.select('@I9@', { focus: true });
   status('Sample family loaded. It is invented, for testing.');
 });
-window.addEventListener('resize', () => app.render({ recentre: true }));
+window.addEventListener('resize', () => { app.bark.resize(); app.render({ recentre: true }); });
 wireSearch();
 
 const saved = await loadWork();

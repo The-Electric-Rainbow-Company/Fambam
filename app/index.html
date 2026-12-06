@@ -17,11 +17,18 @@
     <label class="button">Import<input id="import" type="file" accept=".ged,.GED,.gedcom" hidden></label>
     <button id="export" disabled>Export</button>
     <button id="report-btn" disabled>Report</button>
+    <button id="settings-btn" aria-label="Appearance">✦</button>
   </div>
 </header>
 
 <main>
-  <svg id="tree" aria-label="Family tree"><g id="viewport"></g></svg>
+  <div class="stage">
+    <canvas id="bark" aria-hidden="true"></canvas>
+    <svg id="tree" aria-label="Family tree">
+      <defs><filter id="paper" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".7"/></filter></defs>
+      <g id="viewport"></g>
+    </svg>
+  </div>
   <aside id="panel" class="panel" hidden></aside>
   <section id="welcome" class="welcome">
     <h2>Your family tree, on your device</h2>

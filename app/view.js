@@ -8,9 +8,9 @@ const el = (tag, attrs = {}, text = null) => {
 };
 
 export class TreeView {
-  constructor(svg, { onSelect }) {
+  constructor(svg, { onSelect, onTransform = null }) {
     this.svg = svg; this.g = svg.querySelector('#viewport');
-    this.onSelect = onSelect;
+    this.onSelect = onSelect; this.onTransform = onTransform;
     this.t = { x: 0, y: 0, k: 1 };
     this.#gestures();
   }
@@ -39,7 +39,8 @@ export class TreeView {
       const g = el('g', { class: ['card', n.side === 'focus' ? 'focus' : '', n.repeatOf ? 'repeat' : '', n.personId === selectedId ? 'selected' : ''].join(' '), transform: `translate(${n.x - w / 2},${n.y - h / 2})`, tabindex: 0, role: 'button' });
       g.dataset.person = n.personId;
       const { name, years } = label(n.personId);
-      g.append(el('rect', { width: w, height: h, rx: 9 }));
+      g.append(el('rect', { width: w, height: h, rx: 9, class: 'paper' }));
+      g.append(el('rect', { x: 4, y: 4, width: w - 8, height: h - 8, rx: 6, class: 'inner' }));
       g.append(el('text', { x: 12, y: 25, class: 'name' }, clip(name || '(no name recorded)', 22)));
       g.append(el('text', { x: 12, y: 44, class: 'years' }, years));
       if (n.repeatOf) g.append(el('text', { x: w - 10, y: 16, class: 'tag', 'text-anchor': 'end' }, 'also above'));
@@ -62,7 +63,7 @@ export class TreeView {
     this.centreOn(0, (bounds.minY + bounds.maxY) / 2, k);
   }
 
-  #apply() { this.g.setAttribute('transform', `translate(${this.t.x},${this.t.y}) scale(${this.t.k})`); }
+  #apply() { this.g.setAttribute('transform', `translate(${this.t.x},${this.t.y}) scale(${this.t.k})`); this.onTransform?.(this.t); }
 
   zoomAt(px, py, factor) {
     const k = Math.min(3, Math.max(0.15, this.t.k * factor));
