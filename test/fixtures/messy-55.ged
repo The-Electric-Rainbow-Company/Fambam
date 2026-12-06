@@ -1,0 +1,17 @@
+0 HEAD
+1 GEDC
+2 VERS 5.5
+1 CHAR ANSEL
+0 @I1@ INDI
+1 NAME Renée /Oström/
+1 FAMC @F1@
+this line is not GEDCOM
+0 @I2@ INDI
+1 NAME Sol /Ostrom/
+   1 SEX M
+1 RESI    two spaces after the tag are kept
+3 _ODD level jump
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+0 TRLR

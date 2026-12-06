@@ -1,0 +1,11 @@
+# Real family data never goes in this repository. Only synthetic fixtures under test/fixtures/.
+*.ged
+*.GED
+*.gedcom
+*.zip
+*.gdz
+!test/fixtures/*.ged
+private/
+media/
+node_modules/
+.DS_Store

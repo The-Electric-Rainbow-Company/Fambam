@@ -1,0 +1,26 @@
+0 HEAD
+1 GEDC
+2 VERS 7.0
+1 SCHMA
+2 TAG _SKYCOLOR https://example.invalid/fambam-test/_SKYCOLOR
+1 SOUR SYNTHETIC_FIXTURE
+0 @I1@ INDI
+1 NAME Morrow /Vance/
+1 SEX X
+1 FAMS @F1@
+1 _SKYCOLOR violet
+0 @I2@ INDI
+1 NAME Nell /Vance/
+1 SEX F
+1 FAMC @F1@
+2 PEDI ADOPTED
+1 SNOTE @N1@
+1 EXID 12345
+2 TYPE https://example.invalid/ids
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @VOID@
+1 CHIL @I2@
+0 @N1@ SNOTE Nell's adoption papers were filed twice.
+1 CONT The second filing corrected her birth year.
+0 TRLR

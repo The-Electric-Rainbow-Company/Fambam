@@ -1,0 +1,139 @@
+﻿0 HEAD
+1 SOUR SYNTHETIC_FIXTURE
+2 NAME Fambam test generator
+2 VERS 1.0
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SUBM @U1@
+1 _HME_CUSTOM header extension kept verbatim
+0 @U1@ SUBM
+1 NAME Fixture Author
+0 @I1@ INDI
+1 NAME Arthur /Fennick/
+2 GIVN Arthur
+2 SURN Fennick
+1 SEX M
+1 _UID 0A1B2C3D4E5F
+1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Little Wending, Northshire, England
+2 SOUR @S1@
+3 PAGE Baptisms, folio 14
+3 QUAY 3
+1 DEAT
+2 DATE ABT 1921
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Beatrix /Lowe/
+1 SEX F
+1 BIRT
+2 DATE BET 1852 AND 1855
+1 FAMS @F1@
+1 NOTE @N1@
+0 @I3@ INDI
+1 NAME Cedric /Fennick/
+1 SEX M
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Dora /Fennick/
+1 SEX F
+1 FAMC @F1@
+1 FAMS @F3@
+0 @I5@ INDI
+1 NAME Elsie /Marsh/
+1 SEX F
+1 FAMC @F6@
+1 FAMS @F2@
+0 @I6@ INDI
+1 NAME Felix /Quill/
+1 SEX M
+1 OCCU Lighthouse keeper
+1 FAMS @F3@
+1 FAMS @F5@
+0 @I7@ INDI
+1 NAME Gideon /Fennick/
+1 SEX M
+1 FAMC @F2@
+1 FAMS @F4@
+0 @I8@ INDI
+1 NAME Hazel /Quill/
+1 SEX F
+1 FAMC @F3@
+1 FAMS @F4@
+1 OBJE @O1@
+0 @I9@ INDI
+1 NAME Iris /Fennick/
+2 GIVN Iris
+2 SURN Fennick
+1 SEX F
+1 BIRT Y
+1 FAMC @F4@
+1 NOTE Iris kept the family bible. This note is long enough that the exporting program
+2 CONC  split it across lines,
+2 CONT and it also has a second paragraph.
+0 @I10@ INDI
+1 NAME Juniper Zoë /Núñez/
+1 SEX F
+1 FAMS @F5@
+0 @I11@ INDI
+1 NAME Kit /Quill/
+1 SEX U
+1 FAMC @F5@
+2 PEDI adopted
+1 ADOP
+2 DATE 1931
+2 FAMC @F5@
+3 ADOP BOTH
+0 @I12@ INDI
+1 NAME Lark /Marsh/
+1 SEX F
+1 FAMS @F6@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 CHIL @I4@
+1 MARR
+2 DATE 1874
+2 PLAC Little Wending, Northshire, England
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I5@
+1 CHIL @I7@
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I4@
+1 CHIL @I8@
+1 DIV
+2 DATE 1925
+0 @F4@ FAM
+1 HUSB @I7@
+1 WIFE @I8@
+1 CHIL @I9@
+0 @F5@ FAM
+1 HUSB @I6@
+1 WIFE @I10@
+1 CHIL @I11@
+2 _FREL Adopted
+2 _MREL Adopted
+1 MARR
+2 DATE 1928
+0 @F6@ FAM
+1 WIFE @I12@
+1 CHIL @I5@
+0 @S1@ SOUR
+1 TITL Parish register of Little Wending (a fictional parish)
+1 AUTH Synthetic fixture
+1 REPO @R1@
+0 @R1@ REPO
+1 NAME Northshire Record Office (fictional)
+0 @N1@ NOTE Beatrix's maiden name is recorded as Lowe in one register and Law in another;
+1 CONC  both spellings are kept.
+0 @O1@ OBJE
+1 FILE photos/hazel-wedding.jpg
+2 FORM jpg
+2 TITL Hazel's wedding (placeholder path, no real file)
+0 TRLR
