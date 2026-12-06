@@ -169,6 +169,63 @@ export class Genealogy {
     return issues.filter(i => { const k = `${i.kind}|${i.person}|${i.family}`; if (seen.has(k)) return false; seen.add(k); return true; });
   }
 
+  // ---------- for display ----------
+  // Life years as written, for a label: "1850–c. 1921", "b. 1850", "" when nothing is known. Only a four-digit year
+  // actually present in the date is shown; qualifiers (ABT, EST, CAL, BET, BEF, AFT) become "c.", "<" or ">".
+  lifeYears(personId) {
+    const p = this.person(personId); if (!p) return '';
+    const pick = tags => p.events.find(e => tags.includes(e.tag) && e.date)?.date ?? null;
+    const y = d => {
+      if (!d) return null;
+      const m = /\b(\d{4})\b/.exec(d); if (!m) return null;
+      const q = /^\s*(ABT|EST|CAL|BET)\b/i.test(d) ? 'c. ' : /^\s*BEF\b/i.test(d) ? '< ' : /^\s*AFT\b/i.test(d) ? '> ' : '';
+      return q + m[1];
+    };
+    const b = y(pick(['BIRT', 'CHR', 'BAPM'])), d = y(pick(['DEAT', 'BURI', 'CREM']));
+    if (b && d) return `${b}–${d}`;
+    if (b) return `b. ${b}`;
+    if (d) return `d. ${d}`;
+    return '';
+  }
+
+  // Is there a source behind this link? A parent–child link counts as sourced if the family, the child's FAMC line,
+  // or the child's birth, christening, baptism or adoption cites a source. A partnership counts as sourced if the
+  // family or one of its events (marriage, divorce…) cites a source. This only reports what the file cites.
+  childLinkSourced(familyId, childId) {
+    const f = this.doc.record(familyId), c = this.doc.record(childId);
+    if (!f || !c) return false;
+    if (f.all('SOUR').length) return true;
+    if (c.all('FAMC').some(l => l.pointer() === familyId && l.all('SOUR').length)) return true;
+    if (f.all('CHIL').some(l => l.pointer() === childId && l.all('SOUR').length)) return true;
+    return c.children.some(e => ['BIRT', 'CHR', 'BAPM', 'ADOP'].includes(e.tag) && e.all('SOUR').length);
+  }
+
+  partnershipSourced(familyId) {
+    const f = this.doc.record(familyId);
+    if (!f) return false;
+    return f.all('SOUR').length > 0 || f.children.some(e => e.tag in EVENT_TAGS && e.all('SOUR').length);
+  }
+
+  // Attach a citation of an existing source to a record or a line (e.g. a family, or a person's FAMC line).
+  cite(target, sourceId, { page = null } = {}) {
+    const line = typeof target === 'string' ? this.doc.record(target) : target;
+    if (!line) throw new Error('Nothing to cite on');
+    if (!this.doc.record(sourceId)) throw new Error(`No source ${sourceId}`);
+    const s = line.add('SOUR', sourceId);
+    if (page) s.add('PAGE', page);
+    return s;
+  }
+
+  addSource({ title, author = null }) {
+    const id = this.doc.newXref('S');
+    const r = this.doc.addRecord('SOUR', id);
+    r.add('TITL').setText(title);
+    if (author) r.add('AUTH').setText(author);
+    return id;
+  }
+
+  sources() { return this.doc.recordsOf('SOUR').map(r => this.source(r.xref)); }
+
   // ---------- editing ----------
   #indi(id) { const r = this.doc.record(id); if (!r || r.tag !== 'INDI') throw new Error(`No person ${id}`); return r; }
   #fam(id) { const r = this.doc.record(id); if (!r || r.tag !== 'FAM') throw new Error(`No family ${id}`); return r; }
