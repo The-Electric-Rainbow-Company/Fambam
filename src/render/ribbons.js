@@ -4,7 +4,9 @@
 // family junction, so the drawing can never show a relationship the data doesn't have. Ribbons taper with distance
 // from the focus person: the focus is the trunk, ancestors spread upward like a canopy, descendants downward like roots.
 
-export const RIBBON_DEFAULTS = { trunk: 96, taper: 0.8, min: 22, samples: 32 };
+// taper 1 is a flat page: every branch the same width. Below 1, branches thin with each generation from the focus,
+// which the eye reads as depth (a tilted page), so it is an option, not the default.
+export const RIBBON_DEFAULTS = { trunk: 72, taper: 1, min: 22, samples: 32 };
 
 // Half-width of a branch at a given generation distance from the focus.
 export function halfWidth(genDistance, o = RIBBON_DEFAULTS) {

@@ -22,9 +22,16 @@ test('every ribbon is exactly one link of the layout, and every knot sits on a r
   }
 });
 
-test('branches taper away from the trunk', () => {
-  for (let n = 0; n < 6; n++) assert.ok(halfWidth(n) >= halfWidth(n + 1));
-  const l = hourglass(g, '@I9@'), { ribbons: rs } = ribbons(l);
+test('by default the page is flat: every branch the same width', () => {
+  const { ribbons: rs } = ribbons(hourglass(g, '@I9@'));
+  const all = rs.flatMap(r => r.widths);
+  assert.equal(Math.min(...all), Math.max(...all));
+});
+
+test('tilted: branches taper away from the trunk', () => {
+  const tilt = { taper: 0.8, trunk: 96 };
+  for (let n = 0; n < 6; n++) assert.ok(halfWidth(n, { ...tilt, min: 22 }) >= halfWidth(n + 1, { ...tilt, min: 22 }));
+  const l = hourglass(g, '@I9@'), { ribbons: rs } = ribbons(l, tilt);
   const own = rs.find(r => r.kind === 'child' && r.personId === '@I9@');            // Iris to her parents
   const far = rs.find(r => r.kind === 'partner' && r.personId === '@I1@');           // a great-grandparent's branch
   assert.ok(Math.max(...own.widths) > Math.max(...far.widths));

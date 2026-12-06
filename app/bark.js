@@ -13,7 +13,7 @@ const PALETTES = {
   foil:   { crest: '#f3cf86', line: ['#d4a75d', '#b98ab8', '#6fb3b0', '#d58fa0', '#9fc27a'], paper: '#0c1020', dim: ['#5d5470', '#4f5a66', '#665a50'], dimCrest: '#8f7a52' },
 };
 
-export const BARK_DEFAULTS = { enabled: true, palette: 'gold', lines: 5, glitter: true, animate: true };
+export const BARK_DEFAULTS = { enabled: true, palette: 'gold', lines: 5, glitter: true, animate: true, tilt: false };
 
 // Small deterministic noise, so the grain is the same every time the same tree is drawn.
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -27,7 +27,8 @@ export class BarkPainter {
   }
 
   setLayout(layout) {
-    this.shapes = buildRibbons(layout);
+    this.layout = layout;
+    this.shapes = buildRibbons(layout, this.settings.tilt ? { taper: 0.8, trunk: 96 } : {});
     for (const r of this.shapes.ribbons) {
       const xs = r.points.map(p => p.x), ys = r.points.map(p => p.y), w = Math.max(...r.widths);
       r.box = [Math.min(...xs) - w, Math.min(...ys) - w, Math.max(...xs) + w, Math.max(...ys) + w];
@@ -37,7 +38,7 @@ export class BarkPainter {
   }
 
   setTransform(t) { this.t = { ...t }; this.request(); }
-  setSettings(s) { this.settings = { ...this.settings, ...s }; this.request(); }
+  setSettings(s) { const tiltChanged = s.tilt !== undefined && s.tilt !== this.settings.tilt; this.settings = { ...this.settings, ...s }; if (tiltChanged && this.layout) this.setLayout(this.layout); else this.request(); }
   lightUp(familyId) { if (this.settings.animate) { this.flash.set(familyId, performance.now()); this.request(); } }
 
   request() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); }); }
@@ -62,7 +63,7 @@ export class BarkPainter {
     const px = 1 / k;                                   // one screen pixel in tree units
     // Line spacing is fixed on the tree, not on screen: the trunk always carries the same number of lines, thinner
     // branches fewer, and zooming only enlarges them, so no lines appear or vanish as you zoom.
-    const trunk = halfWidth(0), lines = Math.max(1, s.lines ?? 5);
+    const trunk = this.settings.tilt ? halfWidth(0, { trunk: 96, taper: 0.8, min: 22 }) : halfWidth(0), lines = Math.max(1, s.lines ?? 5);
     const crestW = Math.min(2.4 * px, trunk * 0.08);
     const spacing = (trunk - crestW) / (lines + 0.5);
     const lw = Math.min(1.1 * px, spacing * 0.35);
