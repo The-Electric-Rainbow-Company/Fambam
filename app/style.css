@@ -102,7 +102,7 @@ select { font: inherit; color: var(--ink); background: var(--paper); border: 1px
 .stage { position: relative; flex: 1; min-width: 0; height: 100%; }
 #bark { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #tree.bark .links { display: none; }               /* the canvas draws the branches instead */
-.card { filter: url(#paper); }
+.card { }   /* flat: no shadow lifting the cards off the sheet */
 .card rect.paper { fill: #13111a; stroke: #6d5a3a; stroke-width: 1.1; }
 .card rect.inner { fill: none; stroke: #3a3020; stroke-width: 1; }
 .card:hover rect.paper { stroke: var(--gold); }

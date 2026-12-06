@@ -78,7 +78,7 @@ export class TreeView {
     let start = null, pinch = null, moved = false;
     const local = e => { const r = this.svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     this.svg.addEventListener('pointerdown', e => {
-      this.svg.setPointerCapture(e.pointerId);
+      try { this.svg.setPointerCapture(e.pointerId); } catch { /* capture is a nicety, not a requirement */ }
       pts.set(e.pointerId, local(e));
       if (pts.size === 1) { start = { ...local(e), t: { ...this.t }, target: e.target.closest('.card') }; moved = false; }
       if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: this.t.k }; moved = true; }
@@ -100,6 +100,9 @@ export class TreeView {
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId);
       if (pts.size < 2) pinch = null;
+      // A pinch that ends with one finger still down carries on as a pan from where the zoom left off,
+      // instead of snapping back to the scale the gesture started at.
+      if (pts.size === 1) { const [p] = [...pts.values()]; start = { ...p, t: { ...this.t }, target: null }; moved = true; }
       if (pts.size === 0) {
         this.svg.classList.remove('dragging');
         if (!moved && start?.target) this.onSelect(start.target.dataset.person);

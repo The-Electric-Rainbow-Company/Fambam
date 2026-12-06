@@ -5,7 +5,7 @@
 // the result is the contour lines of their union, so where branches meet, the lines merge like the sea's waves.
 // A bright foil crest runs along the outer edge, a little wobble gives the lines their bark grain, and glitter is
 // scattered on top. Drawing only: the shapes come from src/render/ribbons.js, one ribbon per real link.
-import { ribbons as buildRibbons, outline } from '../src/render/ribbons.js';
+import { ribbons as buildRibbons, outline, halfWidth } from '../src/render/ribbons.js';
 
 const PALETTES = {
   gold:   { crest: '#f0c071', line: ['#c9a25e', '#b07f9e', '#d6b56f', '#7fa9a4'], paper: '#0d1120', dim: ['#6f5f4a', '#5b4c62', '#69604c'], dimCrest: '#a0814f' },
@@ -13,7 +13,7 @@ const PALETTES = {
   foil:   { crest: '#f3cf86', line: ['#d4a75d', '#b98ab8', '#6fb3b0', '#d58fa0', '#9fc27a'], paper: '#0c1020', dim: ['#5d5470', '#4f5a66', '#665a50'], dimCrest: '#8f7a52' },
 };
 
-export const BARK_DEFAULTS = { enabled: true, palette: 'gold', density: 1, glitter: true, animate: true };
+export const BARK_DEFAULTS = { enabled: true, palette: 'gold', lines: 5, glitter: true, animate: true };
 
 // Small deterministic noise, so the grain is the same every time the same tree is drawn.
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -60,8 +60,12 @@ export class BarkPainter {
     const visible = r => r.box[2] >= view[0] && r.box[0] <= view[2] && r.box[3] >= view[1] && r.box[1] <= view[3];
 
     const px = 1 / k;                                   // one screen pixel in tree units
-    const spacing = Math.max(2.2, 4.6 / s.density) * px; // contour spacing, constant on screen
-    const lw = 1.05 * px, crestW = 2.4 * px;
+    // Line spacing is fixed on the tree, not on screen: the trunk always carries the same number of lines, thinner
+    // branches fewer, and zooming only enlarges them, so no lines appear or vanish as you zoom.
+    const trunk = halfWidth(0), lines = Math.max(1, s.lines ?? 5);
+    const crestW = Math.min(2.4 * px, trunk * 0.08);
+    const spacing = (trunk - crestW) / (lines + 0.5);
+    const lw = Math.min(1.1 * px, spacing * 0.35);
     const now = performance.now();
 
     for (const sourced of [false, true]) {
@@ -69,20 +73,19 @@ export class BarkPainter {
       const ds = this.shapes.discs.filter(d => d.sourced === sourced);
       if (!rs.length) continue;
       const maxW = Math.max(...rs.map(r => Math.max(...r.widths)), ...ds.map(d => d.r));
-      const step = sourced ? spacing : spacing * 1.35;  // unsourced bark: a little more open, and in quieter colours
-      const levels = Math.min(60, Math.ceil(maxW / step));
+      const step = spacing;   // unsourced bark has the same lines, in quieter colours
+      const levels = Math.min(lines + 1, Math.ceil(maxW / step));
       // Each shape is filled on its own: one combined path could cancel itself where shapes of opposite winding overlap.
       const fillAll = (inset, color, level) => {
         ctx.fillStyle = color;
         for (const r of rs) {
-          const amp = Math.min(step * 0.38, 2.2) * Math.min(1, level / 3);
-          const wob = level > 0 ? t => (noise(t * 9 + r.seed + level * 1.7) - 0.5) * 2 * amp : null;
+          const amp = step * 0.1 * Math.min(1, level / 2);   // a gentle grain, never enough to make stray fragments
+          const wob = level > 0 ? t => (noise(t * 4 + r.seed + level * 1.7) - 0.5) * 2 * amp : null;
           ctx.beginPath(); path(ctx, outline(r, inset, wob)); ctx.fill();
         }
         for (const d of ds) { const rr = d.r - inset; if (rr > 0) { ctx.beginPath(); ctx.arc(d.x, d.y, rr, 0, Math.PI * 2); ctx.fill(); } }
       };
       // Crest: a soft glow, then the foil edge.
-      if (sourced) { ctx.save(); ctx.shadowColor = pal.crest; ctx.shadowBlur = 10 * dpr; fillAll(0, pal.crest + '55', 0); ctx.restore(); }
       fillAll(0, sourced ? pal.crest : pal.dimCrest, 0);
       fillAll(crestW, pal.paper, 0);
       for (let i = 1; i <= levels; i++) {

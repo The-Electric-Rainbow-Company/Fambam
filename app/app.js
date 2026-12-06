@@ -144,11 +144,11 @@ async function lookDialog() {
   const v = await ask(app.dialog, { title: 'Appearance', ok: 'Apply', fields: [
     { name: 'enabled', label: 'Engraved bark', type: 'select', options: [['yes', 'On'], ['no', 'Off (plain lines)']], value: yn(l.enabled) },
     { name: 'palette', label: 'Metal', type: 'select', options: [['gold', 'Gold'], ['copper', 'Copper'], ['foil', 'Rainbow foil']], value: l.palette },
-    { name: 'density', label: 'Line density', type: 'select', options: [['0.7', 'Open'], ['1', 'Normal'], ['1.4', 'Fine']], value: String(l.density) },
+    { name: 'lines', label: 'Lines in the trunk', type: 'select', options: [['3', '3'], ['5', '5'], ['8', '8']], value: String(l.lines) },
     { name: 'glitter', label: 'Glitter', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.glitter) },
     { name: 'animate', label: 'Animation (twinkle, light-up)', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.animate) },
   ] });
-  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, density: Number(v.density), glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
+  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, lines: Number(v.lines), glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
 }
 
 // ---------- start ----------
@@ -171,7 +171,8 @@ $('#sample').addEventListener('click', async () => {
   app.select('@I9@', { focus: true });
   status('Sample family loaded. It is invented, for testing.');
 });
-window.addEventListener('resize', () => { app.bark.resize(); app.render({ recentre: true }); });
+// Safari's toolbars sliding in and out resize the window; keep the user's pan and zoom, just repaint.
+window.addEventListener('resize', () => app.bark.resize());
 wireSearch();
 
 const saved = await loadWork();
