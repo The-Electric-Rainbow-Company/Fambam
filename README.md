@@ -4,7 +4,7 @@ A local-first family tree for Crash and Luna: an interactive, editable tree draw
 
 **Status:** step 3 of 5. Import/export, the model, the interactive tree with editing, and the engraved bark renderer are built.
 
-**Open it:** with GitHub Pages serving `main` from the root, the site's address opens the app (the root page forwards to `app/`). The site is only the app and an invented sample family; your own tree stays in your browser.
+**Open it:** https://the-electric-rainbow-company.github.io/Fambam/ (capital F: Pages addresses are case-sensitive). The root page forwards to `app/`. The site is only the app and an invented sample family; your own tree stays in your browser.
 
 ## Run it
 From the repository root: `python3 -m http.server 8000`, then open `http://localhost:8000/app/`. (Modules need a web server; opening the file directly won't work.) Try the sample family, or import your own GEDCOM; it stays in your browser.
