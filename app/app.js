@@ -143,11 +143,10 @@ async function lookDialog() {
   const l = app.look, yn = v => (v ? 'yes' : 'no');
   const v = await ask(app.dialog, { title: 'Appearance', ok: 'Apply', fields: [
     { name: 'enabled', label: 'Tree lines', type: 'select', options: [['yes', 'Six-lane branches'], ['no', 'Plain single lines']], value: yn(l.enabled) },
-    { name: 'palette', label: 'Metal', type: 'select', options: [['gold', 'Gold'], ['copper', 'Copper'], ['foil', 'Rainbow foil']], value: l.palette },
     { name: 'glitter', label: 'Glitter', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.glitter) },
     { name: 'animate', label: 'Animation (twinkle, light-up)', type: 'select', options: [['yes', 'On'], ['no', 'Off']], value: yn(l.animate) },
   ] });
-  if (v) applyLook({ enabled: v.enabled === 'yes', palette: v.palette, glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
+  if (v) applyLook({ enabled: v.enabled === 'yes', glitter: v.glitter === 'yes', animate: v.animate === 'yes' });
 }
 
 // ---------- start ----------

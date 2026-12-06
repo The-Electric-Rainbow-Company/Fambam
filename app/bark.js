@@ -1,15 +1,13 @@
 // The tree's lines: draws every strand from src/render/strands.js as a clean, uniform vector line, the way Verdigris
-// draws ink strokes (a Catmull-Rom curve through the points, round caps and joins). Six lanes per branch; the two
-// outer lanes are the bright crest, as on the Stellar Sea's waves, the four inside take the palette's colours.
+// draws ink strokes (a Catmull-Rom curve through the points, round caps and joins). Six lanes per branch, each its
+// own colour.
 // Branches backed by a cited source are drawn at full strength, unsourced ones faint. Drawing only.
 import { strands as buildStrands } from '../src/render/strands.js';
 
-const PALETTES = {
-  gold:   { crest: '#f0c071', lanes: ['#c9a25e', '#b07f9e', '#7fa9a4', '#d6b56f'] },
-  copper: { crest: '#e9955a', lanes: ['#c47d4e', '#a96f8f', '#7a9e9a', '#d39561'] },
-  foil:   { crest: '#f3cf86', lanes: ['#b98ab8', '#6fb3b0', '#d58fa0', '#9fc27a'] },
-};
-export const BARK_DEFAULTS = { enabled: true, palette: 'gold', glitter: true, animate: true };
+// The six lanes, left to right: red, yellow, green, blue, purple (the Stellar Sea's own stage-flat colours,
+// bandCol in its main.js) and gold.
+export const LANE_COLOURS = ['#eb291f', '#fac724', '#29c752', '#296bfa', '#9e38e6', '#f0c071'];
+export const BARK_DEFAULTS = { enabled: true, glitter: true, animate: true };
 
 const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -41,7 +39,6 @@ export class BarkPainter {
 
   draw() {
     const { ctx, canvas } = this, s = this.settings, dpr = this.dpr ?? 1, { x, y, k } = this.t;
-    const pal = PALETTES[s.palette] ?? PALETTES.gold;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#0a0b12'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (!this.geo || !s.enabled) return;
@@ -52,7 +49,7 @@ export class BarkPainter {
     const lanes = this.geo.lanes;
     const width = Math.max(1.25, 0.9 / k);   // constant on the tree, never thinner than about a pixel on screen
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const colour = lane => (lane === 0 || lane === lanes - 1) ? pal.crest : pal.lanes[(lane - 1) % pal.lanes.length];
+    const colour = lane => LANE_COLOURS[lane % LANE_COLOURS.length];
 
     // Unsourced first and faint, then sourced at full strength on top.
     for (const sourced of [false, true]) {
@@ -60,7 +57,7 @@ export class BarkPainter {
       for (const g of this.geo.segments) {
         if (g.sourced !== sourced || !visible(g)) continue;
         ctx.strokeStyle = colour(g.lane);
-        ctx.lineWidth = (g.lane === 0 || g.lane === lanes - 1) ? width * 1.35 : width;
+        ctx.lineWidth = width;
         ctx.beginPath(); tracePath(ctx, g.points); ctx.stroke();
       }
     }
