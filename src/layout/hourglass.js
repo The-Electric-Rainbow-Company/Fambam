@@ -6,7 +6,7 @@
 // A person who appears twice (shared ancestors, cousin marriages) is drawn once in full; later appearances are
 // "repeat" nodes that point back to the first and are not expanded again.
 
-export const DEFAULTS = { nodeW: 176, nodeH: 60, gapX: 22, genH: 128, ancestors: 4, descendants: 3 };
+export const DEFAULTS = { nodeW: 176, nodeH: 60, gapX: 22, genH: 190, ancestors: 4, descendants: 3 };
 
 export function hourglass(model, focusId, options = {}) {
   const o = { ...DEFAULTS, ...options };

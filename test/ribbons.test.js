@@ -22,10 +22,14 @@ test('every ribbon is exactly one link of the layout, and every knot sits on a r
   }
 });
 
-test('by default the page is flat: every branch the same width', () => {
+test('by default the page is flat: no branch width depends on its generation', () => {
   const { ribbons: rs } = ribbons(hourglass(g, '@I9@'));
-  const all = rs.flatMap(r => r.widths);
-  assert.equal(Math.min(...all), Math.max(...all));
+  const trunks = rs.filter(r => r.kind === 'child'), limbs = rs.filter(r => r.kind === 'partner');
+  assert.ok(trunks.length > 2 && limbs.length > 2);
+  for (const r of trunks) assert.deepEqual(r.widths, trunks[0].widths, 'every trunk segment alike');
+  for (const r of limbs) assert.deepEqual(r.widths, limbs[0].widths, 'every limb alike');
+  assert.ok(limbs[0].widths[0] < limbs[0].widths.at(-1), 'a limb narrows toward its card, like a real branch');
+  assert.ok(Math.max(...limbs[0].widths) < trunks[0].widths[0], 'limbs are thinner than the trunk they fork from');
 });
 
 test('tilted: branches taper away from the trunk', () => {

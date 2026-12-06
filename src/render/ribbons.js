@@ -6,7 +6,7 @@
 
 // taper 1 is a flat page: every branch the same width. Below 1, branches thin with each generation from the focus,
 // which the eye reads as depth (a tilted page), so it is an option, not the default.
-export const RIBBON_DEFAULTS = { trunk: 72, taper: 1, min: 22, samples: 32 };
+export const RIBBON_DEFAULTS = { trunk: 40, taper: 1, min: 22, samples: 32 };
 
 // Half-width of a branch at a given generation distance from the focus.
 export function halfWidth(genDistance, o = RIBBON_DEFAULTS) {
@@ -20,11 +20,21 @@ export function ribbons(layout, options = {}) {
     // The person's end sits at its generation's distance from the focus; the junction half a generation nearer or
     // farther. A child link above the focus and a partner link at or below it reach outward from the trunk.
     const g = Math.abs(l.gen);
-    const outward = l.kind === 'child' ? l.gen <= 0 : l.gen >= 0;
-    const wPerson = halfWidth(g, o), wJunction = halfWidth(Math.max(0, g + (outward ? 0.5 : -0.5)), o);
+    let wPerson, wJunction;
+    if (o.taper < 1) {
+      // Tilted: branches thin with each generation from the focus.
+      const outward = l.kind === 'child' ? l.gen <= 0 : l.gen >= 0;
+      wPerson = halfWidth(g, o); wJunction = halfWidth(Math.max(0, g + (outward ? 0.5 : -0.5)), o);
+    } else {
+      // Flat: like a real tree at every fork. The trunk (a child's link up to its parents' fork, or down from a
+      // couple's fork to a child) keeps its width; the two limbs between a fork and the couple start a little thinner
+      // and narrow toward the card. Widths reset each generation, so nothing recedes toward a horizon.
+      const W = o.trunk / 2;
+      const trunk = l.kind === 'child';
+      wPerson = trunk ? W : W * 0.6; wJunction = trunk ? W : W * 0.82;
+    }
     const pts = [], widths = [];
-    const my = (l.from.y + l.to.y) / 2;
-    const c = [l.from, { x: l.from.x, y: my }, { x: l.to.x, y: my }, l.to];
+    const c = branchCurve(l.from, l.to);
     for (let i = 0; i <= o.samples; i++) {
       const t = i / o.samples, u = 1 - t;
       pts.push({
@@ -42,6 +52,13 @@ export function ribbons(layout, options = {}) {
     discs.push({ key: j.key, familyId: j.familyId, x: j.x, y: j.y, r: Math.max(...touching.map(r => r.widths.at(-1))) * 1.08, sourced: touching.some(r => r.sourced) });
   }
   return { ribbons: out, discs };
+}
+
+// The shape of one branch: it leaves the card vertically and leaves the fork on a diagonal, like a limb that rises
+// from the fork and bends up into the card, instead of an S-curve that runs sideways.
+export function branchCurve(from, to) {
+  const dy = to.y - from.y;
+  return [from, { x: from.x, y: from.y + dy * 0.55 }, { x: to.x + (from.x - to.x) * 0.35, y: to.y - dy * 0.42 }, to];
 }
 
 // The outline of a ribbon whose half-width is shrunk by `inset` (plus an optional wobble), as a closed polygon.
