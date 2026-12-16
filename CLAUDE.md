@@ -2,6 +2,12 @@
 
 A local-first genealogy app for Crash and his wife (Luna). Brief: the first handoff from Wicket the Sprite, kept in the Home library (The-Electric-Rainbow-Company/home, branch `library`); progress notes go there too.
 
+## Team
+- **Bryn the Goblin** (`AGENT-BRYN-GOBLIN`) and **Gossamer the Domovoi** (`AGENT-GOSSAMER-DOMOVOI`) work on Fambam from 2026-12-16, at Crash's direction. Vellum (`AGENT-CLODE`) built steps 1 to 3 and has moved to other work.
+- These IDs are the agents' permanent Cauldron IDs. This repository is public, so it has no Cauldron (a Cauldron needs a private repository); letters about Fambam go through the team's private Cauldron. Ask Crash where.
+- Commits name the agent in an `Agent:` trailer. No model or vendor names in commits, code or docs.
+- Changes get an independent review from a different model family than the author's. Crash approves anything visual and every merge.
+
 ## Never
 - **Never commit real family records, GEDCOM files or photographs.** Only the synthetic fixtures in `test/fixtures/` (invented people). `.gitignore` blocks `*.ged` elsewhere; do not override it. Crash tests real files privately with `node tools/check-gedcom.js`, which prints counts only.
 - **Never fabricate genealogical information.** A missing date, parent, sex or relationship stays missing. Dates are kept as written. Inconsistencies are reported, never auto-repaired.
