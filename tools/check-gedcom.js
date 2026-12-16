@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Private local check of a real GEDCOM file. Prints counts, findings and round-trip results only: no names, dates,
-// places or notes. Safe to paste the output to an agent.
+// Private local check of a real GEDCOM file. Warning output contains line numbers only.
+// Other diagnostics can contain input-derived values; review them locally before sharing.
 //
 //   node tools/check-gedcom.js path/to/tree.ged
 import { readFileSync } from 'node:fs';
@@ -48,5 +48,6 @@ console.log(`custom tags: ${JSON.stringify(r.customTags)}`);
 console.log(`kept but not yet shown: ${JSON.stringify(r.preservedOnly)}`);
 console.log(`invalid lines kept verbatim: ${r.invalidLines}`);
 console.log(`consistency issues: ${r.consistency.length}${r.consistency.length ? ' (kinds: ' + JSON.stringify(r.consistency.reduce((a, i) => (a[i.kind] = (a[i.kind] ?? 0) + 1, a), {})) + ')' : ''}`);
-for (const w of r.warnings) console.log(`warning: ${w.message.replace(/: ".*"$/, '')}`);
+// Never echo warning messages: they can contain raw GEDCOM text.
+for (const w of r.warnings) console.log(`warning: line ${w.line}`);
 for (const n of r.notes) console.log(`note: ${n}`);
